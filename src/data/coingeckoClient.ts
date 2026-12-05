@@ -82,12 +82,10 @@ export function resolveCoinGeckoEndpoints(config: {
       spotBaseUrl: PUBLIC_CG_BASE,
       onchainBaseUrl: GECKOTERMINAL_BASE,
       spotHeaders: {
-        Accept: 'application/json',
         'x-cg-demo-api-key': cleanKey,
       },
-      onchainHeaders: {
-        Accept: 'application/json;version=20230302',
-      },
+      // Keep GeckoTerminal GET requests CORS-simple (no custom headers => zero OPTIONS preflight)
+      onchainHeaders: {},
       effectiveTier: 'demo',
     };
   }
@@ -95,8 +93,9 @@ export function resolveCoinGeckoEndpoints(config: {
   return {
     spotBaseUrl: PUBLIC_CG_BASE,
     onchainBaseUrl: GECKOTERMINAL_BASE,
-    spotHeaders: { Accept: 'application/json' },
-    onchainHeaders: { Accept: 'application/json;version=20230302' },
+    // Empty headers preserve browser CORS simple-request mode (zero preflight overhead)
+    spotHeaders: {},
+    onchainHeaders: {},
     effectiveTier: 'public',
   };
 }
@@ -302,7 +301,9 @@ export class CoinGeckoSolanaClient {
 
     for (let attempt = 0; attempt <= this.maxRetries; attempt += 1) {
       try {
-        const res = await this.fetchImpl(url, { headers });
+        const init: RequestInit =
+          Object.keys(headers).length > 0 ? { headers } : {};
+        const res = await this.fetchImpl(url, init);
         if (res.ok) {
           return (await res.json()) as T;
         }

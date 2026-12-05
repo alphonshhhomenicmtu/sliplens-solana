@@ -17,7 +17,8 @@ describe('CoinGecko & GeckoTerminal API client, parser, and 429 resilience', () 
     expect(pub.effectiveTier).toBe('public');
     expect(pub.spotBaseUrl).toBe('https://api.coingecko.com/api/v3');
     expect(pub.onchainBaseUrl).toBe('https://api.geckoterminal.com/api/v2');
-    expect(pub.spotHeaders['x-cg-pro-api-key']).toBeUndefined();
+    expect(pub.spotHeaders).toEqual({});
+    expect(pub.onchainHeaders).toEqual({});
 
     const demo = resolveCoinGeckoEndpoints({ apiKey: 'CG-demo-example', tier: 'demo' });
     expect(demo.effectiveTier).toBe('demo');
