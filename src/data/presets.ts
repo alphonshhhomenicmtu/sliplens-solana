@@ -1,0 +1,216 @@
+import type { BasisMonitorAssetConfig, PoolMetadata } from '../quant/types';
+import { VERIFIED_MAINNET_SNAPSHOT } from './snapshots';
+
+const snap = VERIFIED_MAINNET_SNAPSHOT.pools;
+
+function fromSnap(address: string, fallback: Partial<PoolMetadata>): Pick<
+  PoolMetadata,
+  'tvlUsd' | 'volume24hUsd' | 'basePriceUsd' | 'quotePriceUsd' | 'basePriceInQuote' | 'priceChange24hPct' | 'txns24h'
+> {
+  const rec = snap[address];
+  return {
+    tvlUsd: rec?.reserveUsd ?? fallback.tvlUsd ?? 0,
+    volume24hUsd: rec?.volume24hUsd ?? fallback.volume24hUsd ?? 0,
+    basePriceUsd: rec?.basePriceUsd ?? fallback.basePriceUsd ?? 0,
+    quotePriceUsd: rec?.quotePriceUsd ?? fallback.quotePriceUsd ?? 1,
+    basePriceInQuote: rec?.basePriceInQuote ?? fallback.basePriceInQuote ?? 0,
+    priceChange24hPct: rec?.priceChange24hPct ?? fallback.priceChange24hPct ?? 0,
+    txns24h: rec?.txns24h ?? fallback.txns24h ?? 0,
+  };
+}
+
+/**
+ * Six verified Solana mainnet DEX pools covering major CLMM venues, LST peg dynamics,
+ * thin-depth memecoin execution, and a high-drawdown survivorship-bias stress test.
+ */
+export const SOLANA_POOL_PRESETS: readonly PoolMetadata[] = [
+  {
+    address: '3ucNos4NbumPLZNWztqGHNFFgkHeRMBQAVemeeomsUxv',
+    label: 'SOL / USDC · Raydium CLMM',
+    pairName: 'SOL / USDC',
+    baseSymbol: 'SOL',
+    quoteSymbol: 'USDC',
+    dex: 'raydium-clmm',
+    poolModel: 'clmm',
+    feeBps: 4,
+    protocolFeeCutPct: 12,
+    poolConcentrationFactor: 10,
+    activeDepthShare: 0.36,
+    coingeckoBaseId: 'solana',
+    coingeckoQuoteId: 'usd-coin',
+    presetNote: 'Flagship Raydium CLMM volatile benchmark — sharp drawdowns test lower-bound stop-out.',
+    ...fromSnap('3ucNos4NbumPLZNWztqGHNFFgkHeRMBQAVemeeomsUxv', {}),
+  },
+  {
+    address: 'Czfq3xZZDmsdGdUyrNLtRhGc47cXcZtLG4crryfu44zE',
+    label: 'SOL / USDC · Orca Whirlpool',
+    pairName: 'SOL / USDC',
+    baseSymbol: 'SOL',
+    quoteSymbol: 'USDC',
+    dex: 'orca',
+    poolModel: 'clmm',
+    feeBps: 4,
+    protocolFeeCutPct: 13,
+    poolConcentrationFactor: 12,
+    activeDepthShare: 0.42,
+    coingeckoBaseId: 'solana',
+    coingeckoQuoteId: 'usd-coin',
+    presetNote: 'Deepest Orca SOL/USDC Whirlpool — high institutional turnover and tight active ticks.',
+    ...fromSnap('Czfq3xZZDmsdGdUyrNLtRhGc47cXcZtLG4crryfu44zE', {}),
+  },
+  {
+    address: 'C8Gr6AUuq9hEdSYJzoEpNcdjpojPZwqG5MtQbeouNNwg',
+    label: 'JUP / SOL · Meteora',
+    pairName: 'JUP / SOL',
+    baseSymbol: 'JUP',
+    quoteSymbol: 'SOL',
+    dex: 'meteora',
+    poolModel: 'clmm',
+    feeBps: 20,
+    protocolFeeCutPct: 5,
+    poolConcentrationFactor: 7,
+    activeDepthShare: 0.32,
+    coingeckoBaseId: 'jupiter-exchange-solana',
+    coingeckoQuoteId: 'solana',
+    presetNote: 'Correlated DeFi-vs-SOL pair — highlights upside truncation vs HODL during rallies.',
+    ...fromSnap('C8Gr6AUuq9hEdSYJzoEpNcdjpojPZwqG5MtQbeouNNwg', {}),
+  },
+  {
+    address: 'Hp53XEtt4S8SvPCXarsLSdGfZBuUr5mMmZmX2DRNXQKp',
+    label: 'jitoSOL / SOL · Orca',
+    pairName: 'jitoSOL / SOL',
+    baseSymbol: 'jitoSOL',
+    quoteSymbol: 'SOL',
+    dex: 'orca',
+    poolModel: 'clmm',
+    feeBps: 1,
+    protocolFeeCutPct: 13,
+    poolConcentrationFactor: 45,
+    activeDepthShare: 0.65,
+    coingeckoBaseId: 'jito-staked-sol',
+    coingeckoQuoteId: 'solana',
+    presetNote: 'Tight-peg Solana LST pool — steady staking drift with ultra-high capital efficiency.',
+    ...fromSnap('Hp53XEtt4S8SvPCXarsLSdGfZBuUr5mMmZmX2DRNXQKp', {}),
+  },
+  {
+    address: '5zpyutJu9ee6jFymDGoK7F6S5Kczqtc9FomP3ueKuyA9',
+    label: 'BONK / SOL · Orca',
+    pairName: 'BONK / SOL',
+    baseSymbol: 'BONK',
+    quoteSymbol: 'SOL',
+    dex: 'orca',
+    poolModel: 'clmm',
+    feeBps: 30,
+    protocolFeeCutPct: 13,
+    poolConcentrationFactor: 6,
+    activeDepthShare: 0.28,
+    coingeckoBaseId: 'bonk',
+    coingeckoQuoteId: 'solana',
+    presetNote: 'Thin liquidity (~$171k TVL) — large orders cross concentrated ticks into steep cliff slippage.',
+    ...fromSnap('5zpyutJu9ee6jFymDGoK7F6S5Kczqtc9FomP3ueKuyA9', {}),
+  },
+  {
+    address: 'DSUvc5qf5LJHHV5e2tD184ixotSnCnwj7i4jJa4Xsrmt',
+    label: 'BOME / SOL · Raydium (Stress)',
+    pairName: 'BOME / SOL',
+    baseSymbol: 'BOME',
+    quoteSymbol: 'SOL',
+    dex: 'raydium',
+    poolModel: 'cpmm',
+    feeBps: 25,
+    protocolFeeCutPct: 12,
+    poolConcentrationFactor: 1,
+    activeDepthShare: 1.0,
+    coingeckoBaseId: 'book-of-meme',
+    coingeckoQuoteId: 'solana',
+    isStressPreset: true,
+    presetNote: 'Survivorship-bias stress check: -41.7% 90d drawdown and low Vol/TVL yield honest negative net LP PnL.',
+    ...fromSnap('DSUvc5qf5LJHHV5e2tD184ixotSnCnwj7i4jJa4Xsrmt', {}),
+  },
+];
+
+/**
+ * Verified Solana Liquid Staking Tokens (LST) and Tokenized Treasury RWA pools
+ * tracked against CoinGecko spot reference prices.
+ */
+export const BASIS_MONITOR_ASSETS: readonly BasisMonitorAssetConfig[] = [
+  {
+    id: 'jitosol',
+    symbol: 'jitoSOL',
+    name: 'Jito Staked SOL',
+    category: 'LST',
+    coingeckoId: 'jito-staked-sol',
+    quoteSymbol: 'SOL',
+    quoteCoingeckoId: 'solana',
+    poolAddress: 'Hp53XEtt4S8SvPCXarsLSdGfZBuUr5mMmZmX2DRNXQKp',
+    dex: 'orca',
+    poolModel: 'clmm',
+    feeBps: 1,
+    concentrationFactor: 45,
+    activeDepthShare: 0.65,
+  },
+  {
+    id: 'msol',
+    symbol: 'mSOL',
+    name: 'Marinade Staked SOL',
+    category: 'LST',
+    coingeckoId: 'msol',
+    quoteSymbol: 'SOL',
+    quoteCoingeckoId: 'solana',
+    poolAddress: 'HcjZvfeSNJbNkfLD4eEcRBr96AD3w1GpmMppaeRZf7ur',
+    dex: 'meteora',
+    poolModel: 'clmm',
+    feeBps: 4,
+    concentrationFactor: 35,
+    activeDepthShare: 0.58,
+  },
+  {
+    id: 'bsol',
+    symbol: 'bSOL',
+    name: 'BlazeStake Staked SOL',
+    category: 'LST',
+    coingeckoId: 'blazestake-staked-sol',
+    quoteSymbol: 'SOL',
+    quoteCoingeckoId: 'solana',
+    poolAddress: '8phK65jxmTPEN158xLgSr4oZvssw9SyTErpNZj3g7px4',
+    dex: 'orca',
+    poolModel: 'clmm',
+    feeBps: 4,
+    concentrationFactor: 30,
+    activeDepthShare: 0.52,
+  },
+  {
+    id: 'usdy',
+    symbol: 'USDY',
+    name: 'Ondo US Dollar Yield (RWA)',
+    category: 'RWA',
+    coingeckoId: 'ondo-us-dollar-yield',
+    quoteSymbol: 'USDC',
+    quoteCoingeckoId: 'usd-coin',
+    poolAddress: 'AGXrswVDRoUf62UX9voTXv6TCGw6fBUEwDpyUd9YdZfD',
+    dex: 'orca',
+    poolModel: 'clmm',
+    feeBps: 1,
+    concentrationFactor: 50,
+    activeDepthShare: 0.72,
+  },
+];
+
+export const ALL_MONITORED_POOL_ADDRESSES: readonly string[] = Array.from(
+  new Set([
+    ...SOLANA_POOL_PRESETS.map((p) => p.address),
+    ...BASIS_MONITOR_ASSETS.map((a) => a.poolAddress),
+  ]),
+);
+
+export const ALL_COINGECKO_SPOT_IDS: readonly string[] = [
+  'solana',
+  'usd-coin',
+  'jito-staked-sol',
+  'msol',
+  'blazestake-staked-sol',
+  'ondo-us-dollar-yield',
+  'jupiter-exchange-solana',
+  'bonk',
+  'book-of-meme',
+];
