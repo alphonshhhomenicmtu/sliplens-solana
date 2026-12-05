@@ -3,6 +3,7 @@
 **Survivorship-bias-free Solana DEX execution slippage analyzer, concentrated-LP fee-vs-IL risk backtester, and LST/RWA basis monitor powered by CoinGecko data.**
 
 - **Live Terminal:** https://alphonshhhomenicmtu.github.io/sliplens-solana/
+- **Demo Video (1080p):** https://www.youtube.com/watch?v=ZQ72nHIUqjg
 - **Data Attribution:** [Data provided by CoinGecko](https://www.coingecko.com/)
 
 ![SlipLens Solana Main Terminal — SOL/USDC Raydium CLMM Backtest](docs/screenshots/01-sol-usdc-clmm-terminal.png)
