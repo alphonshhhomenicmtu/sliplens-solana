@@ -76,7 +76,7 @@ export function HeaderBar({
         </div>
         <div>
           <div className="brand-title-row">
-            <span className="brand-name">SLIPLENS</span>
+            <h1 className="brand-name" style={{ margin: 0 }}>SLIPLENS</h1>
             <span className="brand-chain-pill">SOLANA</span>
           </div>
           <div className="brand-subtitle">

@@ -218,4 +218,24 @@ describe('Execution slippage and pool liquidity-impact engine', () => {
     expect(classifyPoolHealth({ ...base, tvlUsd: 80_000 }, candles).tier).toBe('ILLIQUID');
     expect(classifyPoolHealth({ ...base, tvlUsd: 4_000 }, candles).tier).toBe('ZOMBIE');
   });
+
+  it('sanitizes non-finite feeBps inputs without propagating NaN across CPMM or CLMM outputs', () => {
+    const cpmmNan = cpmmSwapImpact(10_000, 1_000_000, Number.NaN);
+    const clmmNan = clmmSwapImpact(10_000, 1_000_000, Number.NaN, 8, 0.35);
+    const failClosedNan = cpmmSwapImpact(10_000, 0, Number.NaN);
+
+    expect(Number.isFinite(cpmmNan.totalCostBps)).toBe(true);
+    expect(cpmmNan.feeBps).toBe(0);
+    expect(Number.isFinite(clmmNan.totalCostBps)).toBe(true);
+    expect(clmmNan.feeBps).toBe(0);
+    expect(failClosedNan.executable).toBe(false);
+    expect(failClosedNan.feeBps).toBe(0);
+  });
+
+  it('preserves realistic severe slippage on sub-dollar zombie CLMM pools without phantom $1 tail liquidity', () => {
+    const zombieSlip = clmmSwapImpact(10, 0.5, 25, 8, 0.35);
+    expect(zombieSlip.executable).toBe(true);
+    expect(zombieSlip.spilledOutOfCoreTicks).toBe(true);
+    expect(zombieSlip.priceImpactBps).toBeGreaterThan(9_500);
+  });
 });

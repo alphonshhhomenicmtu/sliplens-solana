@@ -10,14 +10,19 @@ import type {
 
 export const DEFAULT_SLIPPAGE_LADDER_USD = [1_000, 10_000, 50_000, 250_000] as const;
 
+function sanitizeFeeBps(feeBps: number): number {
+  return Number.isFinite(feeBps) ? Math.max(0, Math.min(10_000, feeBps)) : 0;
+}
+
 function failClosedPoint(tradeSizeUsd: number, feeBps: number): SlippagePoint {
+  const safeTrade = Number.isFinite(tradeSizeUsd) ? Math.max(0, tradeSizeUsd) : 0;
   return {
-    tradeSizeUsd,
+    tradeSizeUsd: safeTrade,
     executable: false,
-    feeBps: Math.max(0, feeBps),
+    feeBps: sanitizeFeeBps(feeBps),
     priceImpactBps: 10_000,
     totalCostBps: 10_000,
-    executionLossUsd: Math.max(0, tradeSizeUsd),
+    executionLossUsd: safeTrade,
     effectivePriceMultiplier: 0,
     spilledOutOfCoreTicks: true,
   };
@@ -32,23 +37,23 @@ export function cpmmSwapImpact(
   tvlUsd: number,
   feeBps: number,
 ): SlippagePoint {
+  const safeFeeBps = sanitizeFeeBps(feeBps);
   if (!Number.isFinite(tradeSizeUsd) || tradeSizeUsd <= 0) {
     return {
       tradeSizeUsd: 0,
       executable: true,
-      feeBps: Math.max(0, feeBps),
+      feeBps: safeFeeBps,
       priceImpactBps: 0,
-      totalCostBps: Math.max(0, feeBps),
+      totalCostBps: safeFeeBps,
       executionLossUsd: 0,
-      effectivePriceMultiplier: 1 - Math.max(0, feeBps) / 10_000,
+      effectivePriceMultiplier: 1 - safeFeeBps / 10_000,
       spilledOutOfCoreTicks: false,
     };
   }
   if (!Number.isFinite(tvlUsd) || tvlUsd <= 0) {
-    return failClosedPoint(tradeSizeUsd, feeBps);
+    return failClosedPoint(tradeSizeUsd, safeFeeBps);
   }
 
-  const safeFeeBps = Math.max(0, Math.min(10_000, feeBps));
   const feeRate = safeFeeBps / 10_000;
   const reserve = tvlUsd / 2;
   const effectiveInput = tradeSizeUsd * (1 - feeRate);
@@ -90,7 +95,7 @@ export function clmmSwapImpact(
     return failClosedPoint(tradeSizeUsd, feeBps);
   }
 
-  const safeFeeBps = Math.max(0, Math.min(10_000, feeBps));
+  const safeFeeBps = sanitizeFeeBps(feeBps);
   const feeRate = safeFeeBps / 10_000;
   const k = Math.max(1, Number.isFinite(concentrationFactor) ? concentrationFactor : 1);
   const d = Math.max(0.05, Math.min(1, Number.isFinite(activeDepthShare) ? activeDepthShare : 0.35));
@@ -114,7 +119,7 @@ export function clmmSwapImpact(
     const outCore = (virtualCoreReserve * coreCapacity) / (virtualCoreReserve + coreCapacity);
     const boundaryPrice = Math.pow(1 + coreCapacity / virtualCoreReserve, 2);
     const spillInput = effectiveInput - coreCapacity;
-    const tailReserve = Math.max(1, halfTvl * (1 - d));
+    const tailReserve = Math.max(1e-9, halfTvl * (1 - d));
     const outTail = (1 / boundaryPrice) * ((tailReserve * spillInput) / (tailReserve + spillInput));
     outputUsd = outCore + outTail;
   }

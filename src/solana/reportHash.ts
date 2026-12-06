@@ -111,19 +111,32 @@ export function buildCanonicalRiskReport(args: {
   };
 }
 
+function stripControlChars(value: string): string {
+  return value.replace(/[\x00-\x1f\x7f]/g, '').trim();
+}
+
 /**
  * Format compact, human-verifiable SPL Memo UTF-8 payload anchored to Solana Devnet.
- * Enforces Solana's 566-byte memo instruction payload limit.
+ * Strips ASCII control characters and enforces Solana's 566-byte memo instruction payload limit.
  */
 export function buildSplMemoPayload(report: CanonicalRiskReport, sha256DigestHex: string): string {
+  const cleanPool = stripControlChars(report.pool.address);
+  const cleanTf = stripControlChars(report.backtestParams.timeframe);
+  const cleanTier = stripControlChars(report.executionRisk.healthTier);
+  const cleanDigest = stripControlChars(sha256DigestHex).toLowerCase();
+
+  if (!/^[0-9a-f]{64}$/.test(cleanDigest)) {
+    throw new Error('SPL Memo requires a valid 64-character lowercase SHA-256 hex digest.');
+  }
+
   const payload = [
     'sliplens:v1',
-    `pool:${report.pool.address}`,
-    `tf:${report.backtestParams.timeframe}`,
-    `tier:${report.executionRisk.healthTier}`,
+    `pool:${cleanPool}`,
+    `tf:${cleanTf}`,
+    `tier:${cleanTier}`,
     `pnl:${report.metrics.netLpPnlPct.toFixed(2)}%`,
     `dd:${report.metrics.maxDrawdownPct.toFixed(2)}%`,
-    `sha256:${sha256DigestHex}`,
+    `sha256:${cleanDigest}`,
   ].join('|');
 
   const byteLen = new TextEncoder().encode(payload).length;
@@ -147,5 +160,20 @@ export async function hashCanonicalReport(report: CanonicalRiskReport): Promise<
     canonicalJson,
     sha256Hex: digest,
     memoPayload,
+  };
+}
+
+/**
+ * Independently recompute a CanonicalRiskReport SHA-256 digest and verify tamper-evidence.
+ */
+export async function verifyCanonicalReportDigest(
+  report: CanonicalRiskReport,
+  expectedSha256Hex: string,
+): Promise<{ valid: boolean; recomputedHex: string }> {
+  const canonicalJson = canonicalJsonStringify(report);
+  const recomputedHex = await sha256Hex(canonicalJson);
+  return {
+    valid: recomputedHex === expectedSha256Hex.trim().toLowerCase(),
+    recomputedHex,
   };
 }

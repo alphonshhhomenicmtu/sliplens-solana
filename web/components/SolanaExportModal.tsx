@@ -8,7 +8,7 @@ import {
   type DevnetMemoAnchorResult,
   type InjectedSolanaProvider,
 } from '../../src/solana/devnetMemo';
-import { hashCanonicalReport } from '../../src/solana/reportHash';
+import { hashCanonicalReport, verifyCanonicalReportDigest } from '../../src/solana/reportHash';
 
 interface SolanaExportModalProps {
   open: boolean;
@@ -31,6 +31,7 @@ export function SolanaExportModal({
   const [digest, setDigest] = useState('');
   const [memoPayload, setMemoPayload] = useState('');
   const [copied, setCopied] = useState(false);
+  const [verifyState, setVerifyState] = useState<'idle' | 'verified' | 'tampered'>('idle');
   const [sending, setSending] = useState(false);
   const [txResult, setTxResult] = useState<DevnetMemoAnchorResult | null>(null);
   const [txError, setTxError] = useState<string | null>(null);
@@ -40,6 +41,7 @@ export function SolanaExportModal({
     let active = true;
     setTxResult(null);
     setTxError(null);
+    setVerifyState('idle');
     hashCanonicalReport(report).then((out) => {
       if (!active) return;
       setCanonicalJson(out.canonicalJson);
@@ -74,6 +76,12 @@ export function SolanaExportModal({
     await navigator.clipboard?.writeText(digest);
     setCopied(true);
     setTimeout(() => setCopied(false), 1800);
+  };
+
+  const handleVerifyDigest = async () => {
+    if (!digest) return;
+    const res = await verifyCanonicalReportDigest(report, digest);
+    setVerifyState(res.valid ? 'verified' : 'tampered');
   };
 
   const handleAnchorDevnet = async () => {
@@ -112,16 +120,31 @@ export function SolanaExportModal({
         <p className="popover-desc" style={{ fontSize: 12 }}>
           Every backtest and slippage audit compiles into key-sorted canonical JSON hashed with Web Crypto{' '}
           <code className="mono">SHA-256</code>. Anchor the digest to Solana Devnet via the official SPL Memo v2
-          program (<code className="mono">{SPL_MEMO_PROGRAM_ID}</code>) for tamper-evident risk sign-off.
+          program (
+          <a
+            href={`https://explorer.solana.com/address/${SPL_MEMO_PROGRAM_ID}?cluster=devnet`}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="coingecko-link mono"
+          >
+            {SPL_MEMO_PROGRAM_ID}
+          </a>
+          ) for tamper-evident risk sign-off.
         </p>
 
         <div>
           <div className="slider-head" style={{ marginBottom: 4 }}>
             <span className="slider-label">SHA-256 Digest (Canonical JSON)</span>
-            <button type="button" className="btn btn-sm" onClick={handleCopyHash}>
-              {copied ? <Check size={12} className="pos" /> : <Copy size={12} />}
-              {copied ? 'Copied' : 'Copy Hash'}
-            </button>
+            <div style={{ display: 'flex', gap: 6 }}>
+              <button type="button" className="btn btn-sm" onClick={handleVerifyDigest}>
+                <ShieldCheck size={12} className={verifyState === 'verified' ? 'pos' : ''} />
+                {verifyState === 'verified' ? 'Digest Verified' : 'Verify Digest'}
+              </button>
+              <button type="button" className="btn btn-sm" onClick={handleCopyHash}>
+                {copied ? <Check size={12} className="pos" /> : <Copy size={12} />}
+                {copied ? 'Copied' : 'Copy Hash'}
+              </button>
+            </div>
           </div>
           <div className="code-block gold">{digest || 'Computing SHA-256…'}</div>
         </div>

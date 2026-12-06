@@ -103,12 +103,18 @@ npm run dev
 # Type-check and build production bundle into dist/
 npm run build
 
-# Run full quantitative, API client, and Solana test suite (68 tests)
+# Run full quantitative, API client, and Solana test suite (74 tests)
 npm test
 
 # Preview the production build locally
 npm run preview
 ```
+
+### 60-Second Judge Verification
+
+1. **Live Backtest & Survivorship Stress:** Open the [Live Terminal](https://alphonshhhomenicmtu.github.io/sliplens-solana/) (zero API key required), switch from `SOL / USDC` to `BOME / SOL (STRESS)`, and observe honest negative net LP PnL vs passive HODL alongside historical peak-to-trough drawdown flags.
+2. **Two-Regime Tick-Cliff Slippage & Basis:** Adjust the **Swap & Arb Ticket Size** slider to compare CLMM core depth vs CPMM baseline and see `jitoSOL`, `mSOL`, `bSOL`, and Ondo `USDY` basis breakeven updates live.
+3. **Cryptographic Integrity & Solana Devnet Memo v2:** Click **Devnet Memo Export**, click **Verify Digest** to recompute the canonical JSON SHA-256 in browser, inspect the `<= 566`-byte SPL Memo v2 payload targeting [`MemoSq4gqABAXKb96qnH8TysNcWxMyWCqXgDLGmfcHr`](https://explorer.solana.com/address/MemoSq4gqABAXKb96qnH8TysNcWxMyWCqXgDLGmfcHr?cluster=devnet), or run `npm test` locally (`74/74` passing).
 
 ---
 
@@ -134,7 +140,7 @@ sliplens-solana/
 ├── web/
 │   ├── App.tsx                # Live interactive quantitative terminal
 │   └── components/            # SVG charts, KPI strip, control deck, basis table, Devnet modal
-├── tests/                     # 68 Vitest unit & numerical-invariant tests across 6 suites
+├── tests/                     # 74 Vitest unit & numerical-invariant tests across 6 suites
 ├── docs/screenshots/          # 1440x900 headless Chromium captures
 ├── .env.example               # Optional API key & Devnet RPC template (zero secrets committed)
 └── LICENSE                    # MIT

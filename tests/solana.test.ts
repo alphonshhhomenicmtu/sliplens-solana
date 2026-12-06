@@ -19,6 +19,7 @@ import {
   hashCanonicalReport,
   MAX_SOLANA_MEMO_UTF8_BYTES,
   sha256Hex,
+  verifyCanonicalReportDigest,
 } from '../src/solana/reportHash';
 import {
   decodeBase58,
@@ -208,5 +209,70 @@ describe('Solana base58 validation, canonical SHA-256 report hashing, and SPL Me
     const d1 = (await hashCanonicalReport(r1)).sha256Hex;
     const d2 = (await hashCanonicalReport(r2)).sha256Hex;
     expect(d1).not.toBe(d2);
+  });
+
+  it('verifies canonical report digests and detects single-field tampering deterministically', async () => {
+    const pool = SOLANA_POOL_PRESETS[0]!;
+    const candles = getSnapshotCandlesForPool(pool.address, '4h_30d');
+    const entry = candles[0]!.open;
+    const bt = runClmmBacktest(candles, {
+      lowerPrice: entry * 0.85,
+      upperPrice: entry * 1.15,
+      positionUsd: 10_000,
+      feeBps: pool.feeBps,
+      poolTvlUsd: pool.tvlUsd,
+      poolConcentrationFactor: pool.poolConcentrationFactor,
+    });
+    const ex = analyzePoolExecution(pool, candles, 10_000);
+    const report = buildCanonicalRiskReport({
+      pool,
+      timeframe: '4h_30d',
+      swapSizeUsd: 10_000,
+      dataSource: 'live',
+      backtest: bt,
+      execution: ex,
+      generatedAtUtc: '2026-12-05T12:00:00.000Z',
+    });
+
+    const hashed = await hashCanonicalReport(report);
+    const ok = await verifyCanonicalReportDigest(report, hashed.sha256Hex);
+    expect(ok.valid).toBe(true);
+
+    const tampered = {
+      ...report,
+      metrics: { ...report.metrics, netLpPnlUsd: report.metrics.netLpPnlUsd + 0.01 },
+    };
+    const bad = await verifyCanonicalReportDigest(tampered, hashed.sha256Hex);
+    expect(bad.valid).toBe(false);
+    expect(bad.recomputedHex).not.toBe(hashed.sha256Hex);
+  });
+
+  it('strips ASCII control characters and rejects malformed digests in buildSplMemoPayload', () => {
+    const pool = SOLANA_POOL_PRESETS[0]!;
+    const candles = getSnapshotCandlesForPool(pool.address, '4h_30d');
+    const entry = candles[0]!.open;
+    const bt = runClmmBacktest(candles, {
+      lowerPrice: entry * 0.85,
+      upperPrice: entry * 1.15,
+      positionUsd: 10_000,
+      feeBps: pool.feeBps,
+      poolTvlUsd: pool.tvlUsd,
+      poolConcentrationFactor: pool.poolConcentrationFactor,
+    });
+    const ex = analyzePoolExecution(pool, candles, 10_000);
+    const report = buildCanonicalRiskReport({
+      pool: { ...pool, address: `${pool.address}\r\n` },
+      timeframe: '4h_30d',
+      swapSizeUsd: 10_000,
+      dataSource: 'live',
+      backtest: bt,
+      execution: ex,
+      generatedAtUtc: '2026-12-05T12:00:00.000Z',
+    });
+
+    const memo = buildSplMemoPayload(report, 'A'.repeat(64));
+    expect(memo).not.toMatch(/[\r\n]/);
+    expect(memo).toContain(`sha256:${'a'.repeat(64)}`);
+    expect(() => buildSplMemoPayload(report, 'not-a-sha256')).toThrow();
   });
 });

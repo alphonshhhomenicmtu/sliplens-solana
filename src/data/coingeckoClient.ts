@@ -266,6 +266,24 @@ function sleep(ms: number): Promise<void> {
   return new Promise((resolve) => setTimeout(resolve, ms));
 }
 
+export function redactApiKey(text: string, apiKey?: string): string {
+  let clean = text
+    .replace(/CG-[A-Za-z0-9_-]{6,}/g, '[REDACTED_KEY]')
+    .replace(/(x_cg_(?:demo|pro)_api_key=)[^&\s]+/gi, '$1[REDACTED]');
+  const key = apiKey?.trim();
+  if (key && key.length >= 6) {
+    clean = clean.split(key).join('[REDACTED_KEY]');
+  }
+  return clean;
+}
+
+class NonRetryableHttpError extends Error {
+  constructor(message: string) {
+    super(message);
+    this.name = 'NonRetryableHttpError';
+  }
+}
+
 export class CoinGeckoSolanaClient {
   private readonly apiKey: string;
   private readonly tier: CoinGeckoApiTier;
@@ -298,6 +316,7 @@ export class CoinGeckoSolanaClient {
 
   async fetchJsonWithRetry<T>(url: string, headers: Record<string, string>): Promise<T> {
     let lastError: Error | null = null;
+    const safeUrl = redactApiKey(url, this.apiKey);
 
     for (let attempt = 0; attempt <= this.maxRetries; attempt += 1) {
       try {
@@ -307,7 +326,11 @@ export class CoinGeckoSolanaClient {
         if (res.ok) {
           return (await res.json()) as T;
         }
-        if (res.status === 429 && attempt < this.maxRetries) {
+        const retryable = res.status === 429 || res.status >= 500;
+        if (!retryable) {
+          throw new NonRetryableHttpError(`HTTP ${res.status} from ${safeUrl}`);
+        }
+        if (attempt < this.maxRetries) {
           const retryAfterSec = Number(res.headers.get('retry-after'));
           const waitMs =
             Number.isFinite(retryAfterSec) && retryAfterSec > 0
@@ -316,16 +339,20 @@ export class CoinGeckoSolanaClient {
           await sleep(waitMs);
           continue;
         }
-        throw new Error(`HTTP ${res.status} from ${url}`);
+        throw new Error(`HTTP ${res.status} from ${safeUrl}`);
       } catch (err) {
-        lastError = err instanceof Error ? err : new Error(String(err));
+        if (err instanceof NonRetryableHttpError) {
+          throw err;
+        }
+        const rawMsg = err instanceof Error ? err.message : String(err);
+        lastError = new Error(redactApiKey(rawMsg, this.apiKey));
         if (attempt < this.maxRetries) {
           await sleep(this.baseBackoffMs * Math.pow(2, attempt));
         }
       }
     }
 
-    throw lastError ?? new Error(`Request failed: ${url}`);
+    throw lastError ?? new Error(`Request failed: ${safeUrl}`);
   }
 
   async fetchSpotPrices(

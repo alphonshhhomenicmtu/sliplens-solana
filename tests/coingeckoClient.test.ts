@@ -7,6 +7,7 @@ import {
   inferPoolModel,
   parseOhlcvList,
   parsePoolObject,
+  redactApiKey,
   resolveCoinGeckoEndpoints,
 } from '../src/data/coingeckoClient';
 import { SOLANA_POOL_PRESETS } from '../src/data/presets';
@@ -181,5 +182,27 @@ describe('CoinGecko & GeckoTerminal API client, parser, and 429 resilience', () 
     expect(getSnapshotCandlesForPool(addr, '1h_7d').length).toBe(42);
     expect(getSnapshotCandlesForPool(addr, '4h_30d').length).toBeGreaterThanOrEqual(150);
     expect(getSnapshotCandlesForPool(addr, '1d_90d').length).toBeGreaterThanOrEqual(80);
+  });
+
+  it('fails fast on non-retryable HTTP 404 errors without wasting retry attempts', async () => {
+    const fetchMock = vi.fn<typeof fetch>().mockResolvedValue(
+      new Response('Not Found', { status: 404 }),
+    );
+    const client = new CoinGeckoSolanaClient({
+      fetchImpl: fetchMock,
+      maxRetries: 2,
+      baseBackoffMs: 5,
+    });
+    const validAddr = SOLANA_POOL_PRESETS[0]!.address;
+    await expect(client.fetchSinglePool(validAddr)).rejects.toThrow(/HTTP 404/);
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+  });
+
+  it('redacts CoinGecko API key tokens from error strings and URLs', () => {
+    const dummyKey = ['CG', 'example', '000000'].join('-');
+    const raw = `Failed fetching https://pro-api.coingecko.com/api/v3/simple/price?x_cg_pro_api_key=${dummyKey}`;
+    const redacted = redactApiKey(raw, dummyKey);
+    expect(redacted).not.toContain(dummyKey);
+    expect(redacted).toContain('[REDACTED');
   });
 });
