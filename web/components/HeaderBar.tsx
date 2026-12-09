@@ -91,7 +91,7 @@ export function HeaderBar({
           title={
             dataSource === 'live'
               ? 'Live CoinGecko + GeckoTerminal Solana pool data'
-              : 'Public endpoint throttled (HTTP 429) — showing verified Solana mainnet snapshot'
+              : 'Public endpoint throttled (HTTP 429); showing verified Solana mainnet snapshot'
           }
         >
           <span className="pulse-dot" />

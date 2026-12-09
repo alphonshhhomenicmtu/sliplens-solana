@@ -1,5 +1,5 @@
 export function formatUsd(value: number, signed = false): string {
-  if (!Number.isFinite(value)) return '—';
+  if (!Number.isFinite(value)) return '-';
   const abs = Math.abs(value);
   const sign = value < 0 ? '-' : signed && value > 0 ? '+' : '';
   if (abs >= 1_000_000_000) return `${sign}$${(abs / 1_000_000_000).toFixed(2)}B`;
@@ -10,7 +10,7 @@ export function formatUsd(value: number, signed = false): string {
 }
 
 export function formatCompactUsd(value: number): string {
-  if (!Number.isFinite(value)) return '—';
+  if (!Number.isFinite(value)) return '-';
   const abs = Math.abs(value);
   if (abs >= 1_000_000) return `$${(abs / 1_000_000).toFixed(2)}M`;
   if (abs >= 1_000) return `$${(abs / 1_000).toFixed(1)}k`;
@@ -18,13 +18,13 @@ export function formatCompactUsd(value: number): string {
 }
 
 export function formatPct(value: number, signed = true, decimals = 2): string {
-  if (!Number.isFinite(value)) return '—';
+  if (!Number.isFinite(value)) return '-';
   const sign = signed && value > 0 ? '+' : '';
   return `${sign}${value.toFixed(decimals)}%`;
 }
 
 export function formatBps(value: number, signed = false): string {
-  if (!Number.isFinite(value)) return '—';
+  if (!Number.isFinite(value)) return '-';
   const sign = signed && value > 0 ? '+' : '';
   if (Math.abs(value) >= 1000) return `${sign}${value.toFixed(0)} bps`;
   return `${sign}${value.toFixed(1)} bps`;

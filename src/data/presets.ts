@@ -38,7 +38,7 @@ export const SOLANA_POOL_PRESETS: readonly PoolMetadata[] = [
     activeDepthShare: 0.36,
     coingeckoBaseId: 'solana',
     coingeckoQuoteId: 'usd-coin',
-    presetNote: 'Flagship Raydium CLMM volatile benchmark — sharp drawdowns test lower-bound stop-out.',
+    presetNote: 'Flagship Raydium CLMM volatile benchmark; sharp drawdowns test lower-bound stop-out.',
     ...fromSnap('3ucNos4NbumPLZNWztqGHNFFgkHeRMBQAVemeeomsUxv', {}),
   },
   {
@@ -55,7 +55,7 @@ export const SOLANA_POOL_PRESETS: readonly PoolMetadata[] = [
     activeDepthShare: 0.42,
     coingeckoBaseId: 'solana',
     coingeckoQuoteId: 'usd-coin',
-    presetNote: 'Deepest Orca SOL/USDC Whirlpool — high institutional turnover and tight active ticks.',
+    presetNote: 'Deepest Orca SOL/USDC Whirlpool with high institutional turnover and tight active ticks.',
     ...fromSnap('Czfq3xZZDmsdGdUyrNLtRhGc47cXcZtLG4crryfu44zE', {}),
   },
   {
@@ -72,7 +72,7 @@ export const SOLANA_POOL_PRESETS: readonly PoolMetadata[] = [
     activeDepthShare: 0.32,
     coingeckoBaseId: 'jupiter-exchange-solana',
     coingeckoQuoteId: 'solana',
-    presetNote: 'Correlated DeFi-vs-SOL pair — highlights upside truncation vs HODL during rallies.',
+    presetNote: 'Correlated DeFi-vs-SOL pair; highlights upside truncation vs HODL during rallies.',
     ...fromSnap('C8Gr6AUuq9hEdSYJzoEpNcdjpojPZwqG5MtQbeouNNwg', {}),
   },
   {
@@ -89,7 +89,7 @@ export const SOLANA_POOL_PRESETS: readonly PoolMetadata[] = [
     activeDepthShare: 0.65,
     coingeckoBaseId: 'jito-staked-sol',
     coingeckoQuoteId: 'solana',
-    presetNote: 'Tight-peg Solana LST pool — steady staking drift with ultra-high capital efficiency.',
+    presetNote: 'Tight-peg Solana LST pool with steady staking drift and high capital efficiency.',
     ...fromSnap('Hp53XEtt4S8SvPCXarsLSdGfZBuUr5mMmZmX2DRNXQKp', {}),
   },
   {
@@ -106,7 +106,7 @@ export const SOLANA_POOL_PRESETS: readonly PoolMetadata[] = [
     activeDepthShare: 0.28,
     coingeckoBaseId: 'bonk',
     coingeckoQuoteId: 'solana',
-    presetNote: 'Thin liquidity (~$171k TVL) — large orders cross concentrated ticks into steep cliff slippage.',
+    presetNote: 'Thin liquidity (~$171k TVL); large orders cross concentrated ticks into steep cliff slippage.',
     ...fromSnap('5zpyutJu9ee6jFymDGoK7F6S5Kczqtc9FomP3ueKuyA9', {}),
   },
   {

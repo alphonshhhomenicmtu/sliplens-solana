@@ -6,7 +6,7 @@
 - **Demo Video (1080p):** https://www.youtube.com/watch?v=ZQ72nHIUqjg
 - **Data Attribution:** [Data provided by CoinGecko](https://www.coingecko.com/)
 
-![SlipLens Solana Main Terminal — SOL/USDC Raydium CLMM Backtest](docs/screenshots/01-sol-usdc-clmm-terminal.png)
+![SlipLens Solana Main Terminal: SOL/USDC Raydium CLMM Backtest](docs/screenshots/01-sol-usdc-clmm-terminal.png)
 
 ---
 
@@ -26,7 +26,7 @@ SlipLens separates fee income from inventory drag, models exact concentrated-liq
 ### Execution Slippage Curve & Solana LST / Tokenized-RWA Basis Monitor
 ![Execution Slippage Curve and LST/RWA Basis Monitor](docs/screenshots/02-slippage-and-basis-monitor.png)
 
-### Survivorship-Bias Stress Test (`BOME / SOL` — Honest Negative Net LP PnL)
+### Survivorship-Bias Stress Test (`BOME / SOL`: Honest Negative Net LP PnL)
 ![BOME/SOL Survivorship Stress Test showing honest negative net LP PnL](docs/screenshots/03-bome-survivorship-stress.png)
 
 ### Deterministic SHA-256 Risk Report & Solana Devnet SPL Memo Export

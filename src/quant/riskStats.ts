@@ -1,6 +1,6 @@
 /**
  * Deterministic statistical and portfolio risk calculations.
- * All outputs are strictly finite (or null where mathematically undefined) — never NaN or Infinity.
+ * All outputs are strictly finite (or null where mathematically undefined), never NaN or Infinity.
  */
 
 export function computeSimpleReturns(series: readonly number[]): number[] {

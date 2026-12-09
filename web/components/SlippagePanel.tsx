@@ -155,7 +155,8 @@ export function SlippagePanel({ pool, analysis }: SlippagePanelProps) {
       </svg>
 
       {/* Slippage Ladder Table */}
-      <table className="data-table" style={{ marginTop: 8 }}>
+      <div style={{ overflowX: 'auto', marginTop: 8 }}>
+      <table className="data-table">
         <thead>
           <tr>
             <th>Ticket Size</th>
@@ -201,6 +202,7 @@ export function SlippagePanel({ pool, analysis }: SlippagePanelProps) {
           })}
         </tbody>
       </table>
+      </div>
 
       <div className="pool-stats-strip">
         <div className="stat-mini">

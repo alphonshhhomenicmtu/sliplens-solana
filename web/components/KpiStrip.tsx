@@ -10,7 +10,7 @@ export function KpiStrip({ summary, customSlippage }: KpiStripProps) {
   const pnlClass = summary.netLpPnlUsd >= 0 ? 'pos' : 'neg';
   const vsHodlClass = summary.netVsHodlUsd >= 0 ? 'pos' : 'neg';
   const sortinoText = summary.sortinoRatio === null ? '∞' : summary.sortinoRatio.toFixed(2);
-  const calmarText = summary.calmarRatio === null ? '—' : summary.calmarRatio.toFixed(2);
+  const calmarText = summary.calmarRatio === null ? '-' : summary.calmarRatio.toFixed(2);
   const exitBadge =
     summary.endedOutOfRange === 'in_range'
       ? 'IN RANGE'

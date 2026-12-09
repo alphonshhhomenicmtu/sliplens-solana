@@ -210,7 +210,7 @@ export function classifyPoolHealth(
   if (volumeToTvlRatio > 40 && pool.tvlUsd < 150_000) {
     riskScore += 22;
     flags.push(
-      `Wash/churn anomaly: 24h Vol/TVL is ${volumeToTvlRatio.toFixed(1)}x on thin depth — historical fee APRs may overstate real LP capture.`,
+      `Wash/churn anomaly: 24h Vol/TVL is ${volumeToTvlRatio.toFixed(1)}x on thin depth; historical fee APRs may overstate real LP capture.`,
     );
   }
 

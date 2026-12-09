@@ -70,13 +70,13 @@ export function BasisMonitorPanel({ rows, tradeSizeUsd }: BasisMonitorPanelProps
                     </div>
                   </td>
                   <td className="num">
-                    {row.cgImpliedQuoteRatio > 0 ? row.cgImpliedQuoteRatio.toFixed(5) : '—'}
+                    {row.cgImpliedQuoteRatio > 0 ? row.cgImpliedQuoteRatio.toFixed(5) : '-'}
                     <div style={{ fontSize: 9.5, color: '#64748b' }}>
                       {row.quoteSymbol} (${row.cgSpotUsd.toFixed(2)})
                     </div>
                   </td>
                   <td className="num">
-                    {row.dexPoolPriceInQuote > 0 ? row.dexPoolPriceInQuote.toFixed(5) : '—'}
+                    {row.dexPoolPriceInQuote > 0 ? row.dexPoolPriceInQuote.toFixed(5) : '-'}
                     <div style={{ fontSize: 9.5, color: '#64748b' }}>{row.quoteSymbol}</div>
                   </td>
                   <td>
